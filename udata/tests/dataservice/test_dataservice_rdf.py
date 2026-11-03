@@ -184,6 +184,7 @@ class DataserviceRdfViewsTest(PytestOnlyAPITestCase):
         assert response.content_type == mime
 
 
+# FIXME: review
 class ServesDatasetRelationTest:
     """Unit tests of `ServesDatasetRelation`: match (including the suffix fallback) and apply."""
 

@@ -230,6 +230,7 @@ class DcatBackendTest(PytestOnlyDBTestCase):
         # catalog is simply ignored.
         assert [dataset.title for dataset in dataservice.datasets] == ["Dataset 1"]
 
+    # FIXME: check fixture
     def test_harvest_dataservices_serving_datasets_referenced_by_identifier(self, rmock):
         """A `dcat:servesDataset` can reference a served dataset by its `dcterms:identifier`. The
         dataset is harvested from a later record and attached through the relation resolver.
@@ -264,6 +265,8 @@ class DcatBackendTest(PytestOnlyDBTestCase):
         source.reload()
         assert len(source.get_last_job().items) == 1
 
+    # FIXME: review all test_harvest_relation_in_series below
+
     def test_harvest_relation_in_series(self, rmock):
         source = HarvestSourceFactory(
             backend="dcat",
@@ -279,6 +282,7 @@ class DcatBackendTest(PytestOnlyDBTestCase):
         child = datasets["child"]
         assert child.extras["dcat"][DCAT_EXTRA_IN_SERIES] == [str(parent.id)]
 
+    # FIXME: drop support?
     def test_harvest_relation_in_series_multiple(self, rmock):
         """All the parents are recorded, in the source's declaration order: the value reflects
         the source (the parents may be harvested before or after their child)."""
@@ -403,6 +407,7 @@ class DcatBackendTest(PytestOnlyDBTestCase):
         child.reload()
         assert child.extras["dcat"][DCAT_EXTRA_IN_SERIES] == in_series
 
+    # FIXME: check
     def test_harvest_relation_in_series_deleted(self, rmock, mocker):
         """Clear relation when it is removed from the source."""
         # The detached catalog is served at the very same URL as the first one: the second run

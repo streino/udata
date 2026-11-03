@@ -33,6 +33,7 @@ from ..models import (
 )
 from ..signals import after_harvest_job, before_harvest_job
 
+# FIXME: wrong
 # The log level is the routing: Sentry's logging integration turns `log.exception` into an event,
 # while `log.warning` and below stay breadcrumbs. Only udata bugs should go to Sentry, using
 # `log.exception`. Other logs should only go in the harvest report, using `log.warning` or below.
@@ -245,6 +246,7 @@ class BaseBackend(ABC, Generic[ParserResult, ParserParams]):
 
             self.end_harvest(status)
 
+        # FIXME: wrong
         # IMPORTANT:
         # Use `log.exception` only for errors that should be reported in Sentry. See `log`
         # declaration for details.
@@ -435,6 +437,12 @@ class BaseBackend(ABC, Generic[ParserResult, ParserParams]):
         *args: ParserParams.args,
         **kwargs: ParserParams.kwargs,
     ) -> ParserResult:
+        """Called by `process_item`...
+
+        Returns either the `item` itself (the default) or, for backends that need
+        to carry data alongside the item, a `(item, *other)` tuple (see `ProcessorResult`). In both
+        cases the `item` is what gets saved here.
+        """
         raise NotImplementedError
 
     # FIXME: add invariant + test on status == "done" and result is not None

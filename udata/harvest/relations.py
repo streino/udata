@@ -68,6 +68,9 @@ class ItemRegistry:
             if uri := item.harvest.uri:
                 self.uris.setdefault(uri, item)
 
+    def __repr__(self):
+        return f"<{type(self).__name__} record_ids={self.record_ids!r} remote_ids={self.remote_ids!r} uris={self.uris!r}>"
+
 
 @dataclass(frozen=True)
 class Relation(ABC, Generic[Source, Target]):
@@ -122,6 +125,7 @@ class Relation(ABC, Generic[Source, Target]):
         item = index.get(key)
         if item is None:
             return None
+        # FIXME: keep log? should be record_error
         if not isinstance(item, self.target_cls):
             log.warning(
                 "Skipping reference %r: resolved target is a %s, expected %s",

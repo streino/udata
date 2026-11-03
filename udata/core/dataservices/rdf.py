@@ -120,6 +120,7 @@ def dataservice_from_rdf(
 
     dataservice.record_id = record_identifier_from_rdf(graph, d)
 
+    # FIXME: review old vs new resolution heuristic
     relations = []
     if serves_datasets := references_from_rdf(d, DCAT.servesDataset):
         relations.append(ServesDatasetRelation(serves_datasets))
