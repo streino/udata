@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import logging
 from abc import ABC, abstractmethod
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, ClassVar, Generic, TypeVar
 
@@ -38,7 +38,7 @@ class ItemReference:
     # item's RDF node URI
     uri: str | None = None
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if self.identifier is None and self.uri is None:
             raise ValueError("Reference requires at least one of `identifier` or `uri`")
 
@@ -115,7 +115,7 @@ class Relation(ABC, Generic[Source, Target]):
         Returns whether item was updated, i.e. needs to be persisted.
         """
 
-    def lookup(self, key: str | None, index: dict[str, Harvestable]) -> Target | None:
+    def lookup(self, key: str | None, index: Mapping[str, Harvestable]) -> Target | None:
         """Returns `index[key]` if it is the expected type, else `None`."""
         if key is None:
             return None

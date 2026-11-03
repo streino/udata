@@ -186,7 +186,7 @@ class InSeriesRelation(Relation[Dataset, Dataset]):
         # TODO: Replace with a proper mongo ref in the model.
         ids = [str(target.id) for target in targets]
         current_ids = get_dcat_extra(source, DCAT_EXTRA_IN_SERIES) or []
-        if ids == current_ids:
+        if set(ids) == set(current_ids):
             return False
         if ids:
             set_dcat_extra(source, DCAT_EXTRA_IN_SERIES, ids)

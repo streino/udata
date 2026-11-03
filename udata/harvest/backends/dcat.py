@@ -148,7 +148,7 @@ class DcatBackend(
         try:
             self.store_graphs()
         except Exception as e:
-            self.record_error(
+            self.record_job_error(
                 f'Failed storing graphs for "{safe_unicode(self.source.name)}" ({self.source.backend})',
                 e,
                 level=logging.ERROR,  # sentry

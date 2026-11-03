@@ -111,7 +111,7 @@ class StopHarvest(BaseException):
     pass
 
 
-class BaseBackend(Generic[ParserResult, ParserParams], ABC):
+class BaseBackend(ABC, Generic[ParserResult, ParserParams]):
     """
     Base class that wrap children methods to add error management and debug logs.
     Also provides a few helpers needed on all or some backends.
@@ -311,7 +311,7 @@ class BaseBackend(Generic[ParserResult, ParserParams], ABC):
 
     def end_harvest_hook(self, status: str) -> str | None:
         """Called by `end_harvest` before completing. No-op by default."""
-        pass
+        return None
 
     def process_item(
         self,
@@ -465,7 +465,7 @@ class BaseBackend(Generic[ParserResult, ParserParams], ABC):
         self, harvest_item: HarvestItem, status: str, result: ParserResult | None
     ) -> str | None:
         """Called by `end_process_item` before completing. No-op by default."""
-        pass
+        return None
 
     def end_harvest_item(self, harvest_item: HarvestItem, logs: list[logging.LogRecord]) -> None:
         harvest_item.ended = datetime.now(UTC)
