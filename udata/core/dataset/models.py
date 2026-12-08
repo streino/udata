@@ -20,6 +20,7 @@ from mongoengine.fields import (
     EnumField,
     GenericEmbeddedDocumentField,
     IntField,
+    LazyReferenceField,
     ListField,
     MapField,
     ReferenceField,
@@ -709,6 +710,8 @@ class Dataset(
         "has one can no longer be deleted, only archived.",
     )
 
+    parent = field(LazyReferenceField("self", passthrough=True, reverse_delete_rule=NULLIFY))
+
     def __str__(self):
         return self.title or ""
 
@@ -736,6 +739,8 @@ class Dataset(
             "slug",
             "resources.id",
             "resources.urlhash",
+            # dataset.children and reverse_delete_rule=NULLIFY
+            {"fields": ["parent"], "sparse": True},
             # Serves the public listing sorted by title, and its count, without scanning
             # the collection. Only works with `private=False`: `private__ne=True` is a
             # range, and a range before the sort key prevents using the index to sort.
@@ -815,6 +820,9 @@ class Dataset(
 
         if len({res.id for res in self.resources}) != len(self.resources):
             raise MongoEngineValidationError(f"Duplicate resource ID in dataset #{self.id}.")
+
+        if self.parent and self.parent.id == self.id:
+            raise FieldValidationError(_("A dataset cannot be its own parent"), field="parent")
 
         if self.doi:
             # A DOI is permanent and has to keep resolving to a public page. Archiving is the
@@ -1319,6 +1327,11 @@ class Dataset(
     def set_harvested(self):
         if not self.harvest:
             self.harvest = HarvestDatasetMetadata()
+
+    @property
+    def children(self) -> DatasetQuerySet:
+        """The children of this dataset., i.e. datasets having this dataset as their parent."""
+        return Dataset.objects(parent=self)
 
 
 pre_init.connect(Dataset.pre_init, sender=Dataset)
