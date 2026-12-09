@@ -1330,7 +1330,7 @@ class Dataset(
 
     @property
     def children(self) -> DatasetQuerySet:
-        """The children of this dataset., i.e. datasets having this dataset as their parent."""
+        """The children of this dataset, i.e. datasets having this dataset as their parent."""
         return Dataset.objects(parent=self)
 
 

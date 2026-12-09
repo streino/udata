@@ -1220,7 +1220,7 @@ class DatasetParentChildrenAPITest(PytestOnlyAPITestCase):
         assert response.json["children"] is None
 
     def test_list_datasets_with_parent_children_default(self):
-        """Dataset list doesn't show parents/childrent by default."""
+        """Dataset list doesn't show parents/children by default."""
         parent = DatasetFactory(title="Parent")
         DatasetFactory(title="Child", parent=parent)
 
@@ -1304,8 +1304,8 @@ class DatasetParentChildrenAPITest(PytestOnlyAPITestCase):
 
         self.assert200(self.get(url_for("apiv2.dataset_children", dataset=parent.id)))
 
-    # FIXME: check
     def test_list_children_resources_total(self):
+        """Children are retrieved without their resources, but total should still work."""
         parent = DatasetFactory()
         DatasetFactory(parent=parent, resources=[ResourceFactory() for _ in range(3)])
 
@@ -1313,5 +1313,4 @@ class DatasetParentChildrenAPITest(PytestOnlyAPITestCase):
         self.assert200(response)
 
         data = response.json["data"]
-        # children are loaded without their resources, but total should still be ok
         assert data[0]["resources"]["total"] == 3
