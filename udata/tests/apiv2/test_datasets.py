@@ -1133,7 +1133,7 @@ class DatasetParentChildrenAPITest(PytestOnlyAPITestCase):
     def test_get_dataset_without_parent(self):
         child = DatasetFactory()
 
-        response = self.get(url_for("apiv2.dataset", dataset=child, _useId=True))
+        response = self.get(url_for("apiv2.dataset", dataset=child.id))
         self.assert200(response)
 
         assert response.json["parent"] is None
@@ -1142,13 +1142,13 @@ class DatasetParentChildrenAPITest(PytestOnlyAPITestCase):
         parent = DatasetFactory()
         child = DatasetFactory(parent=parent)
 
-        response = self.get(url_for("apiv2.dataset", dataset=child, _useId=True))
+        response = self.get(url_for("apiv2.dataset", dataset=child.id))
         self.assert200(response)
 
         data = response.json
         assert data["parent"] == {
             "rel": "up",
-            "href": url_for("apiv2.dataset", dataset=parent, _external=True, _useId=True),
+            "href": url_for("apiv2.dataset", dataset=parent.id, _external=True),
             "type": "GET",
         }
 
@@ -1166,7 +1166,7 @@ class DatasetParentChildrenAPITest(PytestOnlyAPITestCase):
         parent = DatasetFactory(**{field: value})
         child = DatasetFactory(parent=parent)
 
-        response = self.get(url_for("apiv2.dataset", dataset=child, _useId=True))
+        response = self.get(url_for("apiv2.dataset", dataset=child.id))
         self.assert200(response)
 
         assert response.json["parent"] is None
@@ -1177,7 +1177,7 @@ class DatasetParentChildrenAPITest(PytestOnlyAPITestCase):
         child = DatasetFactory(parent=parent)
         Dataset._get_collection().delete_one({"_id": parent.id})
 
-        response = self.get(url_for("apiv2.dataset", dataset=child, _useId=True))
+        response = self.get(url_for("apiv2.dataset", dataset=child.id))
         self.assert200(response)
 
         assert response.json["parent"] is None
@@ -1192,7 +1192,7 @@ class DatasetParentChildrenAPITest(PytestOnlyAPITestCase):
         DatasetFactory(parent=parent, deleted=datetime.now(UTC))
         DatasetFactory()
 
-        response = self.get(url_for("apiv2.dataset", dataset=parent, _useId=True))
+        response = self.get(url_for("apiv2.dataset", dataset=parent.id))
         self.assert200(response)
 
         data = response.json
@@ -1201,11 +1201,10 @@ class DatasetParentChildrenAPITest(PytestOnlyAPITestCase):
             "rel": "subsection",
             "href": url_for(
                 "apiv2.dataset_children",
-                dataset=parent,
+                dataset=parent.id,
                 page=1,
                 page_size=DEFAULT_PAGE_SIZE,
                 _external=True,
-                _useId=True,
             ),
             "type": "GET",
             "total": 2,
@@ -1215,7 +1214,7 @@ class DatasetParentChildrenAPITest(PytestOnlyAPITestCase):
         parent = DatasetFactory()
         DatasetFactory(parent=parent, private=True)
 
-        response = self.get(url_for("apiv2.dataset", dataset=parent, _useId=True))
+        response = self.get(url_for("apiv2.dataset", dataset=parent.id))
         self.assert200(response)
 
         assert response.json["children"] is None
@@ -1246,7 +1245,7 @@ class DatasetParentChildrenAPITest(PytestOnlyAPITestCase):
         assert by_id[parent.id]["parent"] is None
         assert by_id[parent.id]["children"]["total"] == 1
         assert by_id[child.id]["parent"]["href"] == url_for(
-            "apiv2.dataset", dataset=parent, _external=True, _useId=True
+            "apiv2.dataset", dataset=parent.id, _external=True
         )
         assert by_id[child.id]["children"] is None
 
@@ -1257,7 +1256,7 @@ class DatasetParentChildrenAPITest(PytestOnlyAPITestCase):
         DatasetFactory(parent=parent, deleted=datetime.now(UTC))
         DatasetFactory()
 
-        response = self.get(url_for("apiv2.dataset_children", dataset=parent, _useId=True))
+        response = self.get(url_for("apiv2.dataset_children", dataset=parent.id))
         self.assert200(response)
 
         data = response.json
@@ -1270,7 +1269,7 @@ class DatasetParentChildrenAPITest(PytestOnlyAPITestCase):
             DatasetFactory(parent=parent)
 
         response = self.get(
-            url_for("apiv2.dataset_children", dataset=parent, page=2, page_size=2, _useId=True)
+            url_for("apiv2.dataset_children", dataset=parent.id, page=2, page_size=2)
         )
         self.assert200(response)
 
@@ -1280,9 +1279,7 @@ class DatasetParentChildrenAPITest(PytestOnlyAPITestCase):
         assert len(data["data"]) == 1
 
     def test_list_children_none(self):
-        response = self.get(
-            url_for("apiv2.dataset_children", dataset=DatasetFactory(), _useId=True)
-        )
+        response = self.get(url_for("apiv2.dataset_children", dataset=DatasetFactory().id))
         self.assert200(response)
 
         assert response.json["total"] == 0
@@ -1292,27 +1289,27 @@ class DatasetParentChildrenAPITest(PytestOnlyAPITestCase):
         parent = DatasetFactory(deleted=datetime.now(UTC))
         DatasetFactory(parent=parent)
 
-        self.assert410(self.get(url_for("apiv2.dataset_children", dataset=parent, _useId=True)))
+        self.assert410(self.get(url_for("apiv2.dataset_children", dataset=parent.id)))
 
     def test_list_children_private_parent_unauthorized(self):
         parent = DatasetFactory(private=True)
         DatasetFactory(parent=parent)
 
-        self.assert404(self.get(url_for("apiv2.dataset_children", dataset=parent, _useId=True)))
+        self.assert404(self.get(url_for("apiv2.dataset_children", dataset=parent.id)))
 
     def test_list_children_private_parent_authorized(self):
         user = self.login()
         parent = DatasetFactory(private=True, owner=user)
         DatasetFactory(parent=parent)
 
-        self.assert200(self.get(url_for("apiv2.dataset_children", dataset=parent, _useId=True)))
+        self.assert200(self.get(url_for("apiv2.dataset_children", dataset=parent.id)))
 
     # FIXME: check
     def test_list_children_resources_total(self):
         parent = DatasetFactory()
         DatasetFactory(parent=parent, resources=[ResourceFactory() for _ in range(3)])
 
-        response = self.get(url_for("apiv2.dataset_children", dataset=parent, _useId=True))
+        response = self.get(url_for("apiv2.dataset_children", dataset=parent.id))
         self.assert200(response)
 
         data = response.json["data"]
